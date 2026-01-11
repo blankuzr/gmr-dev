@@ -1,0 +1,107 @@
+expect_gmr_columns <- function(df) {
+  expect_s3_class(df, "tbl_df")
+  expect_equal(
+    names(df),
+    c("term", "term.level", "estimate", "conf.low", "conf.high", "p.value")
+  )
+  expect_gt(nrow(df), 0)
+  if (is.logical(df$p.value)) {
+    expect_true(all(is.na(df$p.value)))
+  } else {
+    expect_type(df$p.value, "double")
+  }
+}
+
+test_that("gmr handles binomial glm models", {
+  fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
+  capture.output(result <- gmr(fit))
+
+  expect_gmr_columns(result)
+})
+
+test_that("gmr captures factor levels for glm", {
+  mtcars_factor <- mtcars
+  mtcars_factor$cyl <- factor(mtcars_factor$cyl)
+
+  fit <- stats::glm(vs ~ cyl, data = mtcars_factor, family = stats::binomial())
+  capture.output(result <- gmr(fit))
+
+  expect_gmr_columns(result)
+  expect_true(any(!is.na(result$term.level)))
+})
+
+test_that("gmr handles lm models", {
+  fit <- stats::lm(mpg ~ hp + wt, data = mtcars)
+  capture.output(result <- gmr(fit))
+
+  expect_gmr_columns(result)
+})
+
+test_that("gmr handles glmer models when lme4 is available", {
+  testthat::skip_if_not_installed("lme4")
+
+  data("cbpp", package = "lme4")
+  fit <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    data = cbpp,
+    family = stats::binomial()
+  )
+
+  capture.output(result <- gmr(fit))
+  expect_gmr_columns(result)
+})
+
+test_that("gmr handles lmer models when lme4 is available", {
+  testthat::skip_if_not_installed("lme4")
+
+  data("sleepstudy", package = "lme4")
+  sleepstudy$DayGroup <- factor(ifelse(sleepstudy$Days < 5, "early", "late"))
+
+  fit <- lme4::lmer(Reaction ~ DayGroup + (1 | Subject), data = sleepstudy)
+  capture.output(result <- gmr(fit))
+
+  expect_gmr_columns(result)
+  expect_true(any(!is.na(result$term.level)))
+  expect_true(all(is.na(result$p.value)))
+})
+
+test_that("gmr handles lmerTest models when available", {
+  testthat::skip_if_not_installed("lmerTest")
+  testthat::skip_if_not_installed("lme4")
+
+  data("sleepstudy", package = "lme4")
+  fit <- lmerTest::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+  capture.output(result <- gmr(fit))
+
+  expect_gmr_columns(result)
+})
+
+test_that("gmr handles mblogit models when mclogit is available", {
+  testthat::skip_if_not_installed("mclogit")
+
+  iris_bin <- subset(iris, Species != "setosa")
+  iris_bin$Species <- factor(iris_bin$Species)
+
+  fit <- mclogit::mblogit(Species ~ Sepal.Length + Sepal.Width, data = iris_bin)
+  capture.output(result <- gmr(fit))
+
+  expect_gmr_columns(result)
+})
+
+test_that("pvalue_column picks p-like columns flexibly", {
+  coef_table <- cbind(
+    Estimate = c(1, 2),
+    `Std. Error` = c(0.1, 0.2),
+    stat = c(10, 11),
+    `p.value` = c(0.01, 0.02)
+  )
+  rownames(coef_table) <- c("a", "b")
+
+  pvals <- gmr:::pvalue_column(coef_table)
+  expect_equal(unname(pvals), c(0.01, 0.02))
+  expect_equal(names(pvals), c("a", "b"))
+})
+
+test_that("unsupported objects error cleanly", {
+  expect_error(gmr(list()), "Unsupported model class")
+})
