@@ -2,6 +2,7 @@
 # gmr
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/blankuzr/gmr-dev/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/blankuzr/gmr-dev/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The goal of gmr is to build tidy, console-friendly model summaries with
