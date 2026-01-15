@@ -38,7 +38,8 @@ gmr(model, ...)
 }
 \value{
 A tibble containing predictors, factor levels, estimates,
-  95% confidence interval bounds, and p-values.
+  95% confidence interval bounds, and p-values, with class `"gmr"`
+  for custom printing.
 }
 \description{
 Build a coefficient table with confidence intervals, p-values, and
