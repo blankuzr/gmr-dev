@@ -17,6 +17,16 @@ expect_empty_model_fit <- function(model) {
   expect_identical(gmr:::gmr_model_fit(model), c("", ""))
 }
 
+expect_lm_model_fit <- function(model) {
+  fit <- gmr:::gmr_model_fit(model)
+  expect_equal(length(fit), 2)
+  expect_identical(fit[[1]], "Adj.R2")
+  fit_value <- as.numeric(fit[[2]])
+  expect_false(is.na(fit_value))
+  expect_gte(fit_value, 0)
+  expect_lte(fit_value, 1)
+}
+
 test_that("gmr handles binomial glm models", {
   fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
   capture.output(result <- gmr(fit))
@@ -42,7 +52,7 @@ test_that("gmr handles lm models", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_empty_model_fit(fit)
+  expect_lm_model_fit(fit)
 })
 
 test_that("gmr handles glmer models when lme4 is available", {

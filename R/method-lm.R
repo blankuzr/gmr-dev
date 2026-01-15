@@ -62,7 +62,7 @@ gmr_estimates.lm <- function(model) {
   estimates <-
     estimates |>
     dplyr::left_join(conf_table, by = "x")
-  
+
   estimates
 }
 
@@ -77,5 +77,9 @@ gmr_pvalues.lm <- function(model) {
 #' @keywords internal
 #' @noRd
 gmr_model_fit.lm <- function(model) {
-  empty_model_fit()
+  # model fit for LM is adj. r2
+  metric <- "Adj.R2"
+  ar2 <- summary(model)$adj.r.squared
+  r2_formatted <- format_model_adjr2(ar2)
+  c(metric, r2_formatted)
 }
