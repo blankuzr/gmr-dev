@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 0.0.0.11
 - Added a custom print method for `gmr` objects and a `gmr` class return.
 
 ## 0.0.0.10
