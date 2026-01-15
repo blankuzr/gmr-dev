@@ -1,4 +1,5 @@
 expect_gmr_columns <- function(df) {
+  expect_s3_class(df, "gmr")
   expect_s3_class(df, "tbl_df")
   expect_equal(
     names(df),
