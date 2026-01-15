@@ -72,3 +72,11 @@ gmr_pvalues.lmerModLmerTest <- function(model) {
   coef_table <- summary(model)[["coefficients"]]
   pvalue_column(coef_table)
 }
+
+
+
+#' @keywords internal
+#' @noRd
+gmr_model_fit.lmerModLmerTest <- function(model) {
+  empty_model_fit()
+}

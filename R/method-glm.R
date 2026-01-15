@@ -92,3 +92,9 @@ gmr_pvalues.glm <- function(model) {
   coef_table <- summary(model)[["coefficients"]]
   pvalue_column(coef_table)
 }
+
+#' @keywords internal
+#' @noRd
+gmr_model_fit.glm <- function(model) {
+  empty_model_fit()
+}
