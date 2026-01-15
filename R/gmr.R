@@ -8,7 +8,8 @@
 #' @param ... Optional arguments passed to class-specific methods (currently
 #'   `gmr_estimates()`).
 #' @return A tibble containing predictors, factor levels, estimates,
-#'   95% confidence interval bounds, and p-values.
+#'   95% confidence interval bounds, and p-values, with class `"gmr"`
+#'   for custom printing.
 #' @section Additional arguments:
 #' \describe{
 #' \item{exponentiate}{Logical. If `TRUE`, exponentiates estimates and confidence
@@ -66,12 +67,10 @@ gmr_core <- function(model, ...) {
       .before = dplyr::everything()
     )
 
-  gmr_cli_output(
-    formula_text = formula_text,
-    y_type = y_type,
-    y_event = y_event,
-    model_report = model_report
-  )
+  attr(model_report, "gmr_formula") <- formula_text
+  attr(model_report, "gmr_y_type") <- y_type
+  attr(model_report, "gmr_y_event") <- y_event
+  class(model_report) <- c("gmr", class(model_report))
 
   model_report
 }
