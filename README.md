@@ -8,7 +8,7 @@
 The goal of gmr is to build tidy, console-friendly model summaries with
 estimates, confidence intervals, and p-values for supported model classes.
 It currently supports `glm`, `glmerMod`, `lmerMod`, `lmerModLmerTest`,
-`mblogit`/`mmblogit`, and `lm`.
+`mblogit`, and `lm`.
 
 ## Installation
 
