@@ -222,7 +222,7 @@ gmr_cli_output <- function(
   cli::cli_div(
     theme = list(
       span.formula = list(color = "orange"),
-      span.strong = list(color = "green")
+      span.strong = list(color = "cyan")
     )
   )
 
@@ -230,8 +230,9 @@ gmr_cli_output <- function(
   cli::cli_text("Model: {.formula {formula_text}}")
   # Display model fit assessment
   if (!identical(model_fit, c("", ""))) {
+    # Round Model fit metric value:
     cli::cli_text(
-      "Model fit metric: {.formula {model_fit[1]}} = {.strong {model_fit[2]}}"
+      "{model_fit[1]}: {model_fit[2]}"
     )
   }
   cli::cli_text("Y type: {.strong {y_type}}")
@@ -365,3 +366,25 @@ pvalue_column <- function(coef_table) {
 empty_model_fit <- function() {
   c('', '')
 }
+
+#' @keywords internal
+#' @noRd
+format_model_adjr2 <- function(x) {
+  x <- as.numeric(x)
+  value_rounded <- prettyunits::pretty_round(
+    x,
+    digits = 2
+  )
+  # Custom coloring scale for Adj.R2's on scale of 0-1
+  if (x >= 0.75) {
+    value_display <- cli::col_green(value_rounded)
+  }
+  if (x < 0.75 && x >= 0.50) {
+    value_display <- cli::col_yellow(value_rounded)
+  }
+  if (x < 0.5 ) {
+    value_display <- cli::col_red(value_rounded)
+  }
+  value_display
+}
+

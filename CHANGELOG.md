@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.13
+- Added model fit lm method.
+
 ## 0.0.0.12
 - Added model fit methods placeholder and removed support for mmblogit.
 
