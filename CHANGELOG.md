@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.12
+- Added model fit methods placeholder and removed support for mmblogit.
+
 ## 0.0.0.11
 - Added a custom print method for `gmr` objects and a `gmr` class return.
 

@@ -72,3 +72,10 @@ gmr_pvalues.lm <- function(model) {
   coef_table <- summary(model)[["coefficients"]]
   pvalue_column(coef_table)
 }
+
+
+#' @keywords internal
+#' @noRd
+gmr_model_fit.lm <- function(model) {
+  empty_model_fit()
+}

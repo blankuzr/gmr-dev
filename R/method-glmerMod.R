@@ -91,3 +91,11 @@ gmr_pvalues.glmerMod <- function(model) {
   coef_table <- summary(model)[["coefficients"]]
   pvalue_column(coef_table)
 }
+
+
+
+#' @keywords internal
+#' @noRd
+gmr_model_fit.glmerMod <- function(model) {
+  empty_model_fit()
+}

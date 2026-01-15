@@ -13,11 +13,16 @@ expect_gmr_columns <- function(df) {
   }
 }
 
+expect_empty_model_fit <- function(model) {
+  expect_identical(gmr:::gmr_model_fit(model), c("", ""))
+}
+
 test_that("gmr handles binomial glm models", {
   fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
+  expect_empty_model_fit(fit)
 })
 
 test_that("gmr captures factor levels for glm", {
@@ -28,6 +33,7 @@ test_that("gmr captures factor levels for glm", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
+  expect_empty_model_fit(fit)
   expect_true(any(!is.na(result$term.level)))
 })
 
@@ -36,6 +42,7 @@ test_that("gmr handles lm models", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
+  expect_empty_model_fit(fit)
 })
 
 test_that("gmr handles glmer models when lme4 is available", {
@@ -50,6 +57,7 @@ test_that("gmr handles glmer models when lme4 is available", {
 
   capture.output(result <- gmr(fit))
   expect_gmr_columns(result)
+  expect_empty_model_fit(fit)
 })
 
 test_that("gmr handles lmer models when lme4 is available", {
@@ -62,6 +70,7 @@ test_that("gmr handles lmer models when lme4 is available", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
+  expect_empty_model_fit(fit)
   expect_true(any(!is.na(result$term.level)))
   expect_true(all(is.na(result$p.value)))
 })
@@ -75,6 +84,7 @@ test_that("gmr handles lmerTest models when available", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
+  expect_empty_model_fit(fit)
 })
 
 test_that("gmr handles mblogit models when mclogit is available", {
@@ -87,6 +97,7 @@ test_that("gmr handles mblogit models when mclogit is available", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
+  expect_empty_model_fit(fit)
 })
 
 test_that("pvalue_column picks p-like columns flexibly", {

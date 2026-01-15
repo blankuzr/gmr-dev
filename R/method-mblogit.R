@@ -1,38 +1,25 @@
 #' @export
-#' @describeIn gmr Method for `mmblogit` models. Supports `exponentiate` in `...`
-#'   to return exponentiated estimates and confidence intervals.
-gmr.mmblogit <- function(model, ...) {
-  gmr_core(model, ...)
-}
-
-#' @export
 #' @describeIn gmr Method for `mblogit` models. Supports `exponentiate` in `...`
-#'   to return exponentiated estimates and confidence intervals.
+#' to return exponentiated estimates and confidence intervals.
 gmr.mblogit <- function(model, ...) {
   gmr_core(model, ...)
 }
 
 #' @keywords internal
 #' @noRd
-gmr_formula.mmblogit <- function(model) {
+gmr_formula.mblogit <- function(model) {
   model$formula
 }
 
 #' @keywords internal
 #' @noRd
-gmr_formula.mblogit <- function(model) {
-  gmr_formula.mmblogit(model)
-}
-
-#' @keywords internal
-#' @noRd
-gmr_response_type.mmblogit <- function(model) {
+gmr_response_type.mblogit <- function(model) {
   "Classification"
 }
 
 #' @keywords internal
 #' @noRd
-gmr_response_event.mmblogit <- function(model) {
+gmr_response_event.mblogit <- function(model) {
   response_name <- all.vars(gmr_formula(model))[1]
   response <- model$model[[response_name]]
   classification_event(response)
@@ -40,19 +27,7 @@ gmr_response_event.mmblogit <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_response_type.mblogit <- function(model) {
-  gmr_response_type.mmblogit(model)
-}
-
-#' @keywords internal
-#' @noRd
-gmr_response_event.mblogit <- function(model) {
-  gmr_response_event.mmblogit(model)
-}
-
-#' @keywords internal
-#' @noRd
-gmr_factor_levels.mmblogit <- function(model) {
+gmr_factor_levels.mblogit <- function(model) {
   factor_levels <- model$xlevels
   if (length(factor_levels) == 0) {
     return(empty_factor_levels())
@@ -70,13 +45,7 @@ gmr_factor_levels.mmblogit <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_factor_levels.mblogit <- function(model) {
-  gmr_factor_levels.mmblogit(model)
-}
-
-#' @keywords internal
-#' @noRd
-gmr_estimates.mmblogit <- function(model, exponentiate = FALSE) {
+gmr_estimates.mblogit <- function(model, exponentiate = FALSE) {
   estimates <-
     stats::coef(model) |>
     tibble::as_tibble(rownames = "x") |>
@@ -113,19 +82,16 @@ gmr_estimates.mmblogit <- function(model, exponentiate = FALSE) {
 
 #' @keywords internal
 #' @noRd
-gmr_pvalues.mmblogit <- function(model) {
+gmr_pvalues.mblogit <- function(model) {
   coef_table <- summary(model)[["coefficients"]]
   pvalue_column(coef_table)
 }
 
 #' @keywords internal
 #' @noRd
-gmr_estimates.mblogit <- function(model, ...) {
-  gmr_estimates.mmblogit(model, ...)
+gmr_model_fit.mblogit <- function(model) {
+  empty_model_fit()
 }
 
-#' @keywords internal
-#' @noRd
-gmr_pvalues.mblogit <- function(model) {
-  gmr_pvalues.mmblogit(model)
-}
+
+

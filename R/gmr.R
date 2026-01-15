@@ -1,10 +1,10 @@
 #' General model results
 #'
 #' Build a coefficient table with confidence intervals, p-values, and
-#' console-friendly output for supported model classes. 
+#' console-friendly output for supported model classes.
 #'
 #' @param model A supported model object (`glm`, `glmerMod`, `lmerMod`,
-#'   `lmerModLmerTest`, `mblogit`/`mmblogit`, or `lm`).
+#'   `lmerModLmerTest`, `mblogit`, or `lm`).
 #' @param ... Optional arguments passed to class-specific methods (currently
 #'   `gmr_estimates()`).
 #' @return A tibble containing predictors, factor levels, estimates,
@@ -14,7 +14,7 @@
 #' \describe{
 #' \item{exponentiate}{Logical. If `TRUE`, exponentiates estimates and confidence
 #' intervals (useful for odds ratios). Supported by `glm`, `glmerMod`,
-#' `mblogit`, and `mmblogit` methods.}
+#' `mblogit`, and `mblogit` methods.}
 #' }
 #' @examples
 #' fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
@@ -67,9 +67,15 @@ gmr_core <- function(model, ...) {
       .before = dplyr::everything()
     )
 
+  # Vector with 2 values,
+  # 1: Fit metric str
+  # 2: Metric value str
+  model_fit <- gmr_model_fit(model)
+
   attr(model_report, "gmr_formula") <- formula_text
   attr(model_report, "gmr_y_type") <- y_type
   attr(model_report, "gmr_y_event") <- y_event
+  attr(model_report, "gmr_model_fit") <- model_fit
   class(model_report) <- c("gmr", class(model_report))
 
   model_report
@@ -156,7 +162,7 @@ gmr_estimates <- function(model, ...) {
 
 #' @keywords internal
 #' @noRd
-gmr_estimates.default <- function(model,...) {
+gmr_estimates.default <- function(model, ...) {
   rlang::abort(
     paste0(
       "No estimate method for class `",
@@ -184,18 +190,50 @@ gmr_pvalues.default <- function(model) {
   )
 }
 
+#' @keywords internal
+#' @noRd
+gmr_model_fit <- function(model) {
+  UseMethod("gmr_model_fit")
+}
+
+#' @keywords internal
+#' @noRd
+gmr_model_fit.default <- function(model) {
+  rlang::abort(
+    paste0(
+      "No model fit method for class `",
+      class(model)[[1]],
+      "`. Add gmr_model_fit() method."
+    )
+  )
+}
+
+
 # Shared helpers ----------------------------------------------------------------
 #' @keywords internal
 #' @noRd
-gmr_cli_output <- function(formula_text, y_type, y_event, model_report) {
+gmr_cli_output <- function(
+  formula_text,
+  y_type,
+  y_event,
+  model_fit,
+  model_report
+) {
   cli::cli_div(
     theme = list(
       span.formula = list(color = "orange"),
       span.strong = list(color = "green")
     )
   )
+
   cli::cli_text("\n")
   cli::cli_text("Model: {.formula {formula_text}}")
+  # Display model fit assessment
+  if (!identical(model_fit, c("", ""))) {
+    cli::cli_text(
+      "Model fit metric: {.formula {model_fit[1]}} = {.strong {model_fit[2]}}"
+    )
+  }
   cli::cli_text("Y type: {.strong {y_type}}")
   if (identical(y_type, "Classification")) {
     cli::cli_text("Y event: {.strong {y_event}}")
@@ -316,8 +354,14 @@ pvalue_column <- function(coef_table) {
   } else {
     # For models that do not provide p values,
     # return empty named vec
-   p <- rep(NA, length(rownames(coef_table)))
+    p <- rep(NA, length(rownames(coef_table)))
   }
 
   stats::setNames(p, rownames(coef_table))
+}
+
+#' @keywords internal
+#' @noRd
+empty_model_fit <- function() {
+  c('', '')
 }
