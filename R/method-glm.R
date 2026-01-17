@@ -54,14 +54,13 @@ gmr_factor_levels.glm <- function(model) {
 #' @keywords internal
 #' @noRd
 gmr_estimates.glm <- function(model, exponentiate = FALSE) {
-
-  estimates <- 
-    stats::coef(model) |> 
+  estimates <-
+    stats::coef(model) |>
     tibble::as_tibble(rownames = "x") |>
     dplyr::rename('estimate' = 'value')
 
   standard_errors <- sqrt(Matrix::diag(stats::vcov(model)))
-  
+
   suppressWarnings(
     {
       conf_table <-
@@ -71,9 +70,9 @@ gmr_estimates.glm <- function(model, exponentiate = FALSE) {
     }
   )
 
-  estimates <- 
+  estimates <-
     estimates |>
-        dplyr::left_join(conf_table, by = "x")
+    dplyr::left_join(conf_table, by = "x")
 
   # Argument `exponentiate` available only for classification
   # model methods
@@ -99,5 +98,25 @@ gmr_pvalues.glm <- function(model) {
 #' @keywords internal
 #' @noRd
 gmr_model_fit.glm <- function(model) {
+  family_name <- stats::family(model)$family
+  if (family_name %in% c("binomial", "quasibinomial")) {
+    metrics <- "AUC|Brier score"
+
+    p <- stats::predict(model, type = "response")
+
+    auc <- calculate_auc_glm(model, p)
+    brier <- calculate_brier_glm(model, p)
+
+    auc_formatted <- format_model_auc(auc)
+    brier_formatted <- format_model_brier(brier)
+
+    return(c(metrics, paste(auc_formatted, brier_formatted, sep = "|")))
+  }
+  if (family_name %in% "poisson") {
+    # Deviance and dispersion metrics
+    # For now, empty metrics:
+    empty_model_fit()
+  }
+
   empty_model_fit()
 }
