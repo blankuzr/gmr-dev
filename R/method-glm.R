@@ -18,6 +18,9 @@ gmr_response_type.glm <- function(model) {
   if (family_name %in% c("binomial", "quasibinomial")) {
     return("Classification")
   }
+  if (family_name %in% "poisson") {
+    return("Count")
+  }
 
   "Numeric"
 }
