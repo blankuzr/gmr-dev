@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.16
+- Added AUC proportion validation and warning for missing weights.
+- Added tests for AUC proportion handling.
+
 ## 0.0.0.15
 - Added AUC and Brier score model fit metrics for binomial/quasibinomial glm.
 - Added formatting helpers for AUC and Brier score output.

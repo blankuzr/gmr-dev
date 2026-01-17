@@ -437,6 +437,7 @@ format_model_brier <- function(x) {
 #' @note For `cbind(success, failure)` and proportion responses, weights are
 #'   treated as trial counts.
 #' @note Returns `NA` when only one class is present.
+#' @note Warns if proportions are supplied without explicit weights.
 #' @noRd
 calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
   # Weighted AUC (Mann-Whitney with tie handling)
@@ -488,6 +489,7 @@ calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
   mf <- stats::model.frame(model)
   y <- stats::model.response(mf)
   w <- stats::weights(model)
+  weights_supplied <- !is.null(model$call$weights)
   if (is.null(w)) {
     w <- rep(1, length(p))
   }
@@ -512,6 +514,15 @@ calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
 
   # Case 3: numeric proportions with weights (assumes weights = trials)
   if (is.numeric(y) && !all(y %in% c(0, 1))) {
+    if (any(y < 0 | y > 1)) {
+      stop("Proportion y must be in [0, 1].")
+    }
+    if (!weights_supplied) {
+      warning(
+        "Proportion response detected without explicit weights; ",
+        "treating values as fractional counts."
+      )
+    }
     success <- y * w
     failure <- (1 - y) * w
     probs <- c(p, p)
@@ -560,7 +571,9 @@ calculate_brier_glm <- function(model, p = NULL, pos_level = NULL) {
 
   # numeric proportion (not 0/1)
   if (is.numeric(y) && !all(y %in% c(0, 1))) {
-    if (any(y < 0 | y > 1)) stop("Proportion y must be in [0, 1].")
+    if (any(y < 0 | y > 1)) {
+      stop("Proportion y must be in [0, 1].")
+    }
   }
 
   sum(w * (p - y)^2) / sum(w)
