@@ -35,6 +35,12 @@ test_that("gmr handles binomial glm models", {
   expect_empty_model_fit(fit)
 })
 
+test_that("gmr_response_type returns Count for poisson glm models", {
+  fit <- stats::glm(carb ~ mpg + wt, data = mtcars, family = stats::poisson())
+
+  expect_identical(gmr:::gmr_response_type(fit), "Count")
+})
+
 test_that("gmr captures factor levels for glm", {
   mtcars_factor <- mtcars
   mtcars_factor$cyl <- factor(mtcars_factor$cyl)
@@ -68,6 +74,19 @@ test_that("gmr handles glmer models when lme4 is available", {
   capture.output(result <- gmr(fit))
   expect_gmr_columns(result)
   expect_empty_model_fit(fit)
+})
+
+test_that("gmr_response_type returns Count for poisson glmerMod models", {
+  testthat::skip_if_not_installed("lme4")
+
+  data("cbpp", package = "lme4")
+  fit <- lme4::glmer(
+    incidence ~ period + (1 | herd),
+    data = cbpp,
+    family = stats::poisson()
+  )
+
+  expect_identical(gmr:::gmr_response_type(fit), "Count")
 })
 
 test_that("gmr handles lmer models when lme4 is available", {

@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.14
+- Added Poisson response type support for glm and glmerMod.
+
 ## 0.0.0.13
 - Added model fit lm method.
 
