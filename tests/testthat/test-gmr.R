@@ -58,6 +58,28 @@ test_that("gmr_model_fit returns AUC and Brier for quasibinomial glm models", {
   expect_glm_classification_fit(fit)
 })
 
+test_that("calculate_auc_glm warns for proportions without weights", {
+  df <- data.frame(
+    y = c(0.1, 0.3, 0.6, 0.8),
+    x = c(1, 2, 3, 4)
+  )
+  fit <- stats::glm(y ~ x, data = df, family = stats::quasibinomial())
+
+  expect_warning(
+    gmr:::calculate_auc_glm(fit),
+    "Proportion response detected without explicit weights"
+  )
+})
+
+test_that("calculate_auc_glm errors for proportions outside [0, 1]", {
+  fit <- stats::glm(mpg ~ hp, data = mtcars)
+
+  expect_error(
+    gmr:::calculate_auc_glm(fit),
+    "Proportion y must be in \\[0, 1\\]"
+  )
+})
+
 test_that("gmr_response_type returns Count for poisson glm models", {
   fit <- stats::glm(carb ~ mpg + wt, data = mtcars, family = stats::poisson())
 
