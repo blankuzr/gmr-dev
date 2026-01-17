@@ -382,9 +382,186 @@ format_model_adjr2 <- function(x) {
   if (x < 0.75 && x >= 0.50) {
     value_display <- cli::col_yellow(value_rounded)
   }
-  if (x < 0.5 ) {
+  if (x < 0.5) {
     value_display <- cli::col_red(value_rounded)
   }
   value_display
 }
 
+#' @keywords internal
+#' @noRd
+format_model_auc <- function(x) {
+  x <- as.numeric(x)
+  value_rounded <- prettyunits::pretty_round(
+    x,
+    digits = 2
+  )
+  # Custom coloring scale for AUC on scale of 0-1
+  if (x >= 0.8) {
+    value_display <- cli::col_green(value_rounded)
+  }
+  if (x < 0.8 && x >= 0.6) {
+    value_display <- cli::col_yellow(value_rounded)
+  }
+  if (x < 0.6) {
+    value_display <- cli::col_red(value_rounded)
+  }
+  value_display
+}
+
+#' @keywords internal
+#' @noRd
+format_model_brier <- function(x) {
+  x <- as.numeric(x)
+  value_rounded <- prettyunits::pretty_round(
+    x,
+    digits = 2
+  )
+  # Custom coloring scale for Brier score (lower is better)
+  if (x <= 0.1) {
+    value_display <- cli::col_green(value_rounded)
+  }
+  if (x > 0.1 && x <= 0.25) {
+    value_display <- cli::col_yellow(value_rounded)
+  }
+  if (x > 0.25) {
+    value_display <- cli::col_red(value_rounded)
+  }
+  value_display
+}
+
+
+#' @keywords internal
+#' @note Assumes binary outcomes; for factor responses, `pos_level` defaults to
+#'   the second level.
+#' @note For `cbind(success, failure)` and proportion responses, weights are
+#'   treated as trial counts.
+#' @note Returns `NA` when only one class is present.
+#' @noRd
+calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
+  # Weighted AUC (Mann-Whitney with tie handling)
+  auc_weighted <- function(scores, labels, weights = NULL) {
+    if (is.null(weights)) {
+      weights <- rep(1, length(scores))
+    }
+    labels <- as.integer(labels)
+    pos <- labels == 1
+    neg <- labels == 0
+    if (!any(pos) || !any(neg)) {
+      return(NA_real_)
+    }
+
+    o <- order(scores)
+    scores <- scores[o]
+    labels <- labels[o]
+    weights <- weights[o]
+
+    w_pos_total <- sum(weights[pos])
+    w_neg_total <- sum(weights[neg])
+
+    auc_num <- 0
+    w_neg_before <- 0
+    i <- 1
+    n <- length(scores)
+    while (i <= n) {
+      j <- i
+      while (j <= n && scores[j] == scores[i]) {
+        j <- j + 1
+      }
+      idx <- i:(j - 1)
+
+      w_pos <- sum(weights[idx][labels[idx] == 1])
+      w_neg <- sum(weights[idx][labels[idx] == 0])
+
+      auc_num <- auc_num + w_pos * (w_neg_before + 0.5 * w_neg)
+      w_neg_before <- w_neg_before + w_neg
+      i <- j
+    }
+
+    auc_num / (w_pos_total * w_neg_total)
+  }
+
+  if (is.null(p)) {
+    p <- stats::predict(model, type = "response")
+  }
+
+  mf <- stats::model.frame(model)
+  y <- stats::model.response(mf)
+  w <- stats::weights(model)
+  if (is.null(w)) {
+    w <- rep(1, length(p))
+  }
+
+  # Case 1: cbind(success, failure)
+  if (is.matrix(y) && ncol(y) == 2) {
+    success <- y[, 1]
+    failure <- y[, 2]
+    probs <- c(p, p)
+    labels <- c(rep(1, length(p)), rep(0, length(p)))
+    weights <- c(success, failure)
+    return(auc_weighted(probs, labels, weights))
+  }
+
+  # Case 2: factor response
+  if (is.factor(y)) {
+    if (is.null(pos_level)) {
+      pos_level <- levels(y)[2]
+    }
+    y <- as.integer(y == pos_level)
+  }
+
+  # Case 3: numeric proportions with weights (assumes weights = trials)
+  if (is.numeric(y) && !all(y %in% c(0, 1))) {
+    success <- y * w
+    failure <- (1 - y) * w
+    probs <- c(p, p)
+    labels <- c(rep(1, length(p)), rep(0, length(p)))
+    weights <- c(success, failure)
+    return(auc_weighted(probs, labels, weights))
+  }
+
+  # Case 4: 0/1 numeric
+  auc_weighted(p, y, w)
+}
+
+#' @keywords internal
+#' @note For factor responses, `pos_level` defaults to the second level.
+#' @note For `cbind(success, failure)` responses, the score is weighted by
+#'   trial counts.
+#' @note For proportion responses, `y` must be in [0, 1]; weights are used when
+#'   supplied.
+#' @noRd
+calculate_brier_glm <- function(model, p = NULL, pos_level = NULL) {
+  if (is.null(p)) {
+    p <- stats::predict(model, type = "response")
+  }
+  mf <- stats::model.frame(model)
+  y <- stats::model.response(mf)
+  w <- stats::weights(model)
+  if (is.null(w)) {
+    w <- rep(1, length(p))
+  }
+
+  # cbind(success, failure)
+  if (is.matrix(y) && ncol(y) == 2) {
+    success <- y[, 1]
+    failure <- y[, 2]
+    y <- success / (success + failure)
+    w <- success + failure
+  }
+
+  # factor response
+  if (is.factor(y)) {
+    if (is.null(pos_level)) {
+      pos_level <- levels(y)[2]
+    }
+    y <- as.integer(y == pos_level)
+  }
+
+  # numeric proportion (not 0/1)
+  if (is.numeric(y) && !all(y %in% c(0, 1))) {
+    if (any(y < 0 | y > 1)) stop("Proportion y must be in [0, 1].")
+  }
+
+  sum(w * (p - y)^2) / sum(w)
+}

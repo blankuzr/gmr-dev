@@ -27,18 +27,47 @@ expect_lm_model_fit <- function(model) {
   expect_lte(fit_value, 1)
 }
 
+expect_glm_classification_fit <- function(model) {
+  fit <- gmr:::gmr_model_fit(model)
+  expect_equal(length(fit), 2)
+  expect_identical(fit[[1]], "AUC|Brier score")
+  fit_value <- cli::ansi_strip(fit[[2]])
+  parts <- strsplit(fit_value, "\\|")[[1]]
+  expect_length(parts, 2)
+  auc <- as.numeric(parts[[1]])
+  brier <- as.numeric(parts[[2]])
+  expect_false(is.na(auc))
+  expect_false(is.na(brier))
+  expect_gte(auc, 0)
+  expect_lte(auc, 1)
+  expect_gte(brier, 0)
+  expect_lte(brier, 1)
+}
+
 test_that("gmr handles binomial glm models", {
   fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_empty_model_fit(fit)
+  expect_glm_classification_fit(fit)
+})
+
+test_that("gmr_model_fit returns AUC and Brier for quasibinomial glm models", {
+  fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::quasibinomial())
+
+  expect_glm_classification_fit(fit)
 })
 
 test_that("gmr_response_type returns Count for poisson glm models", {
   fit <- stats::glm(carb ~ mpg + wt, data = mtcars, family = stats::poisson())
 
   expect_identical(gmr:::gmr_response_type(fit), "Count")
+})
+
+test_that("gmr_model_fit is empty for poisson glm models", {
+  fit <- stats::glm(carb ~ mpg + wt, data = mtcars, family = stats::poisson())
+
+  expect_empty_model_fit(fit)
 })
 
 test_that("gmr captures factor levels for glm", {
@@ -49,7 +78,7 @@ test_that("gmr captures factor levels for glm", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_empty_model_fit(fit)
+  expect_glm_classification_fit(fit)
   expect_true(any(!is.na(result$term.level)))
 })
 
