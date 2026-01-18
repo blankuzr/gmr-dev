@@ -541,10 +541,14 @@ calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
 
 #' @keywords internal
 #' @note For factor responses, `pos_level` defaults to the second level.
-#' @note For `cbind(success, failure)` responses, the score is weighted by
-#'   trial counts.
+#' @note For `cbind(success, failure)` responses, counts are used directly; if
+#'   explicit weights are supplied they scale the counts.
 #' @note For proportion responses, `y` must be in [0, 1]; weights are used when
 #'   supplied.
+#' @note Matches `yardstick::brier_class_vec()` for numeric 0/1, factor,
+#'   `cbind(success, failure)` responses, and proportion responses with
+#'   case weights (event level set to the second level). Proportions without
+#'   explicit weights are treated as fractional case weights.
 #' @noRd
 calculate_brier_glm <- function(model, p = NULL, pos_level = NULL) {
   if (is.null(p)) {
@@ -553,16 +557,24 @@ calculate_brier_glm <- function(model, p = NULL, pos_level = NULL) {
   mf <- stats::model.frame(model)
   y <- stats::model.response(mf)
   w <- stats::weights(model)
+  weights_supplied <- !is.null(model$call$weights)
   if (is.null(w)) {
     w <- rep(1, length(p))
   }
 
+  success <- NULL
+  failure <- NULL
+
   # cbind(success, failure)
   if (is.matrix(y) && ncol(y) == 2) {
-    success <- y[, 1]
-    failure <- y[, 2]
+    if (weights_supplied) {
+      success <- y[, 1] * w
+      failure <- y[, 2] * w
+    } else {
+      success <- y[, 1]
+      failure <- y[, 2]
+    }
     y <- success / (success + failure)
-    w <- success + failure
   }
 
   # factor response
@@ -580,5 +592,10 @@ calculate_brier_glm <- function(model, p = NULL, pos_level = NULL) {
     }
   }
 
-  sum(w * (p - y)^2) / sum(w)
+  if (is.null(success) || is.null(failure)) {
+    success <- y * w
+    failure <- (1 - y) * w
+  }
+
+  (sum(success * (1 - p)^2) + sum(failure * p^2)) / sum(success + failure)
 }
