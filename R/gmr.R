@@ -438,8 +438,8 @@ format_model_brier <- function(x) {
 #'   treated as trial counts.
 #' @note Returns `NA` when only one class is present.
 #' @note Warns if proportions are supplied without explicit weights.
-#' @note Matches `yardstick::roc_auc_vec()` for numeric 0/1, factor, and
-#'   `cbind(success, failure)` responses, plus proportion responses with
+#' @note Matches `yardstick::roc_auc_vec()` for numeric 0/1, factor,
+#'   `cbind(success, failure)` responses, and proportion responses with
 #'   case weights (event level set to the second level). Proportions without
 #'   explicit weights are treated as fractional case weights.
 #' @noRd

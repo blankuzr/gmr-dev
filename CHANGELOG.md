@@ -3,8 +3,9 @@
 All notable changes to this project will be documented in this file.
 
 ## 0.0.0.17
-- Added comprehensive AUC tests comparing against `yardstick`.
+- Added more comprehensive glm AUC tests comparing against `yardstick`.
 - Added `yardstick` to Suggests for test coverage.
+- Reorganized tests
 
 ## 0.0.0.16
 - Added AUC proportion validation and warning for missing weights.
