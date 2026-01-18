@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.18
+- Added comprehensive Brier score tests comparing against `yardstick`.
+- Documented Brier alignment with `yardstick`.
+- Fixed Brier weighting for `cbind()` responses without explicit weights.
+
 ## 0.0.0.17
 - Added more comprehensive glm AUC tests comparing against `yardstick`.
 - Added `yardstick` to Suggests for test coverage.
