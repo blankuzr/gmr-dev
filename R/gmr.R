@@ -541,8 +541,8 @@ calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
 
 #' @keywords internal
 #' @note For factor responses, `pos_level` defaults to the second level.
-#' @note For `cbind(success, failure)` responses, the score is weighted by
-#'   trial counts.
+#' @note For `cbind(success, failure)` responses, counts are used directly; if
+#'   explicit weights are supplied they scale the counts.
 #' @note For proportion responses, `y` must be in [0, 1]; weights are used when
 #'   supplied.
 #' @note Matches `yardstick::brier_class_vec()` for numeric 0/1, factor,
