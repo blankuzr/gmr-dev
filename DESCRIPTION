@@ -1,7 +1,7 @@
 Package: gmr
 Type: Package
 Title: Tidy Model Information with CLI Output
-Version: 0.0.0.16
+Version: 0.0.0.17
 Authors@R: person("blankuzr", role = c("aut", "cre"), email = "blankuzr@gmail.com")
 Author: blankuzr
 Maintainer: blankuzr <blankuzr@gmail.com>
@@ -26,7 +26,8 @@ Suggests:
     lmerTest,
     mclogit,
     roxygen2,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    yardstick
 Encoding: UTF-8
 Config/testthat/edition: 3
 RoxygenNote: 7.3.3

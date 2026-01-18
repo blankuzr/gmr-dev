@@ -438,6 +438,10 @@ format_model_brier <- function(x) {
 #'   treated as trial counts.
 #' @note Returns `NA` when only one class is present.
 #' @note Warns if proportions are supplied without explicit weights.
+#' @note Matches `yardstick::roc_auc_vec()` for numeric 0/1, factor, and
+#'   `cbind(success, failure)` responses, plus proportion responses with
+#'   case weights (event level set to the second level). Proportions without
+#'   explicit weights are treated as fractional case weights.
 #' @noRd
 calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
   # Weighted AUC (Mann-Whitney with tie handling)
@@ -452,13 +456,13 @@ calculate_auc_glm <- function(model, p = NULL, pos_level = NULL) {
       return(NA_real_)
     }
 
+    w_pos_total <- sum(weights[pos])
+    w_neg_total <- sum(weights[neg])
+
     o <- order(scores)
     scores <- scores[o]
     labels <- labels[o]
     weights <- weights[o]
-
-    w_pos_total <- sum(weights[pos])
-    w_neg_total <- sum(weights[neg])
 
     auc_num <- 0
     w_neg_before <- 0
