@@ -7,6 +7,28 @@ empty_model_fit_metrics <- function() {
 
 #' @keywords internal
 #' @noRd
+format_model_dispersion_ratio <- function(x) {
+  x <- as.numeric(x)
+  value_rounded <- prettyunits::pretty_round(
+    x,
+    digits = 2
+  )
+  # Custom coloring scale for dispersion
+  #  ratios (closer to 1 is better)
+  if (x <= 1.2) {
+    value_display <- cli::col_green(value_rounded)
+  }
+  if (x > 1.2 && x <= 2) {
+    value_display <- cli::col_yellow(value_rounded)
+  }
+  if (x > 2) {
+    value_display <- cli::col_red(value_rounded)
+  }
+  value_display
+}
+
+#' @keywords internal
+#' @noRd
 format_model_adjr2 <- function(x) {
   x <- as.numeric(x)
   value_rounded <- prettyunits::pretty_round(
@@ -66,5 +88,17 @@ format_model_brier <- function(x) {
     value_display <- cli::col_red(value_rounded)
   }
   value_display
+}
+
+#' @keywords internal
+#' @noRd
+format_model_residual_deviance_ratio <- function(x) {
+  format_model_dispersion_ratio(x)
+}
+
+#' @keywords internal
+#' @noRd
+format_model_overdispersion <- function(x) {
+  format_model_dispersion_ratio(x)
 }
 

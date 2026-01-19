@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.22
+- Added Poisson glm model fit metrics for residual deviance ratio and overdispersion.
+- Added formatting helpers and tests for the new Poisson metrics.
+
 ## 0.0.0.21
 - Fixed model fit metrics attribute name used by CLI output.
 
