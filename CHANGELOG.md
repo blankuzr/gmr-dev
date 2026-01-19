@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.21
+- Fixed model fit metrics attribute name used by CLI output.
+
 ## 0.0.0.20
 - Reorganized R/ folder and function cleanup.
 - Renamed functions

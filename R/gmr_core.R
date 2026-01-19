@@ -34,7 +34,7 @@ gmr_core <- function(model, ...) {
   attr(model_report, "gmr_formula") <- formula_text
   attr(model_report, "gmr_y_type") <- y_type
   attr(model_report, "gmr_y_event") <- y_event
-  attr(model_report, "model_fit_metrics") <- model_fit_metrics
+  attr(model_report, "gmr_model_fit_metrics") <- model_fit_metrics
   class(model_report) <- c("gmr", class(model_report))
 
   model_report
