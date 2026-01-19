@@ -1,21 +1,3 @@
-testthat::test_that("calculate_brier_glm matches yardstick for numeric 0/1 responses", {
-  testthat::skip_if_not_installed("yardstick")
-
-  fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
-  p <- stats::predict(fit, type = "response")
-  y <- stats::model.response(stats::model.frame(fit))
-
-  brier <- gmr:::calculate_brier_glm(fit, p)
-
-  expected <- yardstick::brier_class_vec(
-    truth = factor(y, levels = c(1, 0), labels = c("pos", "neg")),
-    estimate = p,
-    event_level = "first"
-  )
-
-  testthat::expect_equal(brier, expected, tolerance = 1e-6)
-})
-
 expand_brier_counts <- function(prob, success, failure) {
   success <- as.integer(round(success))
   failure <- as.integer(round(failure))
@@ -33,6 +15,32 @@ expand_brier_counts <- function(prob, success, failure) {
   )
 }
 
+expect_brier_matches_yardstick <- function(
+  truth,
+  estimate,
+  actual
+) {
+  expected <- yardstick::brier_class_vec(
+    truth = truth,
+    estimate = estimate,
+    event_level = "first"
+  )
+  testthat::expect_equal(actual, expected, tolerance = 1e-6)
+}
+
+testthat::test_that("calculate_brier_glm matches yardstick for numeric 0/1 responses", {
+  testthat::skip_if_not_installed("yardstick")
+
+  fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
+  p <- stats::predict(fit, type = "response")
+  y <- stats::model.response(stats::model.frame(fit))
+
+  brier <- gmr:::calculate_brier_glm(fit, p)
+  truth <- factor(y, levels = c(1, 0), labels = c("pos", "neg"))
+
+  expect_brier_matches_yardstick(truth, p, brier)
+})
+
 testthat::test_that("calculate_brier_glm matches yardstick for factor responses", {
   testthat::skip_if_not_installed("yardstick")
 
@@ -44,14 +52,9 @@ testthat::test_that("calculate_brier_glm matches yardstick for factor responses"
   y <- stats::model.response(stats::model.frame(fit))
 
   brier <- gmr:::calculate_brier_glm(fit, p)
+  truth <- factor(y, levels = c("yes", "no"))
 
-  expected <- yardstick::brier_class_vec(
-    truth = factor(y, levels = c("yes", "no")),
-    estimate = p,
-    event_level = "first"
-  )
-
-  testthat::expect_equal(brier, expected, tolerance = 1e-6)
+  expect_brier_matches_yardstick(truth, p, brier)
 })
 
 testthat::test_that("calculate_brier_glm matches yardstick for cbind responses", {
@@ -72,13 +75,10 @@ testthat::test_that("calculate_brier_glm matches yardstick for cbind responses",
   brier <- gmr:::calculate_brier_glm(fit, p)
 
   expanded <- expand_brier_counts(p, df$success, df$failure)
-  expected <- yardstick::brier_class_vec(
-    truth = expanded$truth,
-    estimate = expanded$estimate,
-    event_level = "first"
-  )
-
-  testthat::expect_equal(brier, expected, tolerance = 1e-6)
+  truth <- expanded$truth
+  estimate <- expanded$estimate
+  
+  expect_brier_matches_yardstick(truth, estimate, brier)
 })
 
 testthat::test_that("calculate_brier_glm matches yardstick for proportions with weights", {
@@ -103,13 +103,11 @@ testthat::test_that("calculate_brier_glm matches yardstick for proportions with 
   success <- df$y * df$w
   failure <- (1 - df$y) * df$w
   expanded <- expand_brier_counts(p, success, failure)
-  expected <- yardstick::brier_class_vec(
-    truth = expanded$truth,
-    estimate = expanded$estimate,
-    event_level = "first"
-  )
+  truth <- expanded$truth
+  estimate <- expanded$estimate
 
-  testthat::expect_equal(brier, expected, tolerance = 1e-6)
+  expect_brier_matches_yardstick(truth, estimate, brier)
+
 })
 
 testthat::test_that("calculate_brier_glm matches yardstick for proportions without weights", {
@@ -129,11 +127,8 @@ testthat::test_that("calculate_brier_glm matches yardstick for proportions witho
   success <- df$y * denom
   failure <- (1 - df$y) * denom
   expanded <- expand_brier_counts(p, success, failure)
-  expected <- yardstick::brier_class_vec(
-    truth = expanded$truth,
-    estimate = expanded$estimate,
-    event_level = "first"
-  )
+  truth <- expanded$truth
+  estimate <- expanded$estimate
 
-  testthat::expect_equal(brier, expected, tolerance = 1e-6)
+  expect_brier_matches_yardstick(truth, estimate, brier)
 })

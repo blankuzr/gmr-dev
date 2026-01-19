@@ -1,3 +1,21 @@
+
+expect_glm_classification_fit <- function(model) {
+  fit <- gmr:::gmr_model_fit(model)
+  testthat::expect_equal(length(fit), 2)
+  testthat::expect_identical(fit[[1]], "AUC|Brier score")
+  fit_value <- cli::ansi_strip(fit[[2]])
+  parts <- strsplit(fit_value, "\\|")[[1]]
+  testthat::expect_length(parts, 2)
+  auc <- as.numeric(parts[[1]])
+  brier <- as.numeric(parts[[2]])
+  testthat::expect_false(is.na(auc))
+  testthat::expect_false(is.na(brier))
+  testthat::expect_gte(auc, 0)
+  testthat::expect_lte(auc, 1)
+  testthat::expect_gte(brier, 0)
+  testthat::expect_lte(brier, 1)
+}
+
 testthat::test_that("gmr handles binomial glm models", {
   fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
   capture.output(result <- gmr(fit))
