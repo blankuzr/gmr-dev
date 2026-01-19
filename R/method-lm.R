@@ -76,7 +76,7 @@ gmr_pvalues.lm <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_model_fit.lm <- function(model) {
+gmr_model_fit_metrics.lm <- function(model) {
   # model fit for LM is adj. r2
   metric <- "Adj.R2"
   ar2 <- summary(model)$adj.r.squared

@@ -77,6 +77,6 @@ gmr_pvalues.lmerModLmerTest <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_model_fit.lmerModLmerTest <- function(model) {
-  empty_model_fit()
+gmr_model_fit_metrics.lmerModLmerTest <- function(model) {
+  empty_model_fit_metrics()
 }

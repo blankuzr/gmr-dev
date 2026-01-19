@@ -13,8 +13,8 @@ expect_gmr_columns <- function(df) {
   }
 }
 
-expect_empty_model_fit <- function(model) {
-  testthat::expect_identical(gmr:::gmr_model_fit(model), c("", ""))
+expect_empty_model_fit_metrics <- function(model) {
+  testthat::expect_identical(gmr:::gmr_model_fit_metrics(model), c("", ""))
 }
 
 
