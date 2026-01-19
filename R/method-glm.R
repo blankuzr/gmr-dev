@@ -113,9 +113,21 @@ gmr_model_fit_metrics.glm <- function(model) {
     return(c(metrics, paste(auc_formatted, brier_formatted, sep = "|")))
   }
   if (family_name %in% "poisson") {
-    # Deviance and dispersion metrics
-    # For now, empty metrics:
-    empty_model_fit_metrics()
+    # Residual deviance ratio + Overdispersion
+    metrics <- "Res. Dev.Ratio|OverDisp"
+
+    residual_deviance_ratio <- calculate_residual_deviance_ratio_glm(model)
+    overdispersion <- calculate_overdispersion_glm(model)
+
+    residual_dr_formatted <- format_model_residual_deviance_ratio(
+      residual_deviance_ratio
+    )
+    overdisp_formatted <- format_model_overdispersion(overdispersion)
+
+    return(c(
+      metrics,
+      paste(residual_dr_formatted, overdisp_formatted, sep = "|")
+    ))
   }
 
   empty_model_fit_metrics()

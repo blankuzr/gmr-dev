@@ -168,3 +168,31 @@ calculate_brier_glm <- function(model, p = NULL, pos_level = NULL) {
 
   (sum(success * (1 - p)^2) + sum(failure * p^2)) / sum(success + failure)
 }
+
+
+#' @keywords internal
+#' @note Returns residual deviance / df.residual for a fitted glm model.
+#' @note Currently used only for `family = poisson` glm models.
+#' @note Returns `NA` when `df.residual` is zero or unavailable.
+#' @noRd
+calculate_residual_deviance_ratio_glm <- function(model) {
+  df_resid <- stats::df.residual(model)
+  if (is.null(df_resid) || df_resid <= 0) {
+    return(NA_real_)
+  }
+  stats::deviance(model) / df_resid
+}
+
+#' @keywords internal
+#' @note Returns Pearson chi-square / df.residual for a fitted glm model.
+#' @note Currently used only for `family = poisson` glm models.
+#' @note Returns `NA` when `df.residual` is zero or unavailable.
+#' @noRd
+calculate_overdispersion_glm <- function(model) {
+  df_resid <- stats::df.residual(model)
+  if (is.null(df_resid) || df_resid <= 0) {
+    return(NA_real_)
+  }
+  pearson <- stats::residuals(model, type = "pearson")
+  sum(pearson^2, na.rm = TRUE) / df_resid
+}
