@@ -1,3 +1,28 @@
+
+expect_auc_matches_yardstick <- function(
+  truth,
+  estimate,
+  actual,
+  case_weights = NULL
+) {
+  testthat::skip_if_not_installed("yardstick")
+
+  if (!is.factor(truth)) {
+    truth <- factor(truth, levels = c(0, 1), labels = c("neg", "pos"))
+  }
+
+  expected <- yardstick::roc_auc_vec(
+    truth = truth,
+    estimate = estimate,
+    event_level = "second",
+    case_weights = case_weights
+  )
+
+  testthat::expect_equal(actual, expected, tolerance = 1e-6)
+}
+
+
+
 testthat::test_that("calculate_auc_glm matches yardstick for numeric 0/1 responses", {
   fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
   p <- stats::predict(fit, type = "response")
