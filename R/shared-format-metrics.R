@@ -15,13 +15,13 @@ format_model_dispersion_ratio <- function(x) {
   )
   # Custom coloring scale for dispersion
   #  ratios (closer to 1 is better)
-  if (x <= 1.2) {
+  if (x >= 0.8 && x <= 1.2) {
     value_display <- cli::col_green(value_rounded)
   }
-  if (x > 1.2 && x <= 2) {
+  if ((x >= 0.6 && x < 0.8) || (x > 1.2 && x <= 2)) {
     value_display <- cli::col_yellow(value_rounded)
   }
-  if (x > 2) {
+  if (x < 0.6 || x > 2) {
     value_display <- cli::col_red(value_rounded)
   }
   value_display
