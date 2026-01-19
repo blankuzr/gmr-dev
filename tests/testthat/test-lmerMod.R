@@ -8,7 +8,7 @@ testthat::test_that("gmr handles lmer models when lme4 is available", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_empty_model_fit(fit)
+  expect_empty_model_fit_metrics(fit)
   testthat::expect_true(any(!is.na(result$term.level)))
   testthat::expect_true(all(is.na(result$p.value)))
 })

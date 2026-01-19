@@ -7,5 +7,5 @@ testthat::test_that("gmr handles lmerTest models when available", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_empty_model_fit(fit)
+  expect_empty_model_fit_metrics(fit)
 })

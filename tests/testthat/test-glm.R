@@ -1,9 +1,9 @@
 
-expect_glm_classification_fit <- function(model) {
-  fit <- gmr:::gmr_model_fit(model)
-  testthat::expect_equal(length(fit), 2)
-  testthat::expect_identical(fit[[1]], "AUC|Brier score")
-  fit_value <- cli::ansi_strip(fit[[2]])
+expect_glm_classification_fit_metrics <- function(model) {
+  fit_metrics <- gmr:::gmr_model_fit_metrics(model)
+  testthat::expect_equal(length(fit_metrics), 2)
+  testthat::expect_identical(fit_metrics[[1]], "AUC|Brier score")
+  fit_value <- cli::ansi_strip(fit_metrics[[2]])
   parts <- strsplit(fit_value, "\\|")[[1]]
   testthat::expect_length(parts, 2)
   auc <- as.numeric(parts[[1]])
@@ -21,7 +21,7 @@ testthat::test_that("gmr handles binomial glm models", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_glm_classification_fit(fit)
+  expect_glm_classification_fit_metrics(fit)
 })
 
 testthat::test_that("gmr handles quasibinomial glm models", {
@@ -29,13 +29,13 @@ testthat::test_that("gmr handles quasibinomial glm models", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_glm_classification_fit(fit)
+  expect_glm_classification_fit_metrics(fit)
 })
 
 testthat::test_that("gmr_model_fit returns AUC and Brier for quasibinomial glm models", {
   fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::quasibinomial())
 
-  expect_glm_classification_fit(fit)
+  expect_glm_classification_fit_metrics(fit)
 })
 
 testthat::test_that("gmr_response_type returns Count for poisson glm models", {
@@ -47,7 +47,7 @@ testthat::test_that("gmr_response_type returns Count for poisson glm models", {
 testthat::test_that("gmr_model_fit is empty for poisson glm models", {
   fit <- stats::glm(carb ~ mpg + wt, data = mtcars, family = stats::poisson())
 
-  expect_empty_model_fit(fit)
+  expect_empty_model_fit_metrics(fit)
 })
 
 testthat::test_that("gmr captures factor levels for glm", {
@@ -58,6 +58,6 @@ testthat::test_that("gmr captures factor levels for glm", {
   capture.output(result <- gmr(fit))
 
   expect_gmr_columns(result)
-  expect_glm_classification_fit(fit)
+  expect_glm_classification_fit_metrics(fit)
   testthat::expect_true(any(!is.na(result$term.level)))
 })

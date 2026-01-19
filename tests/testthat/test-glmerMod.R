@@ -1,4 +1,4 @@
-testthat::test_that("gmr handles glmer models when lme4 is available", {
+testthat::test_that("gmr handles glmerMod models when lme4 is available and family is binomial", {
   testthat::skip_if_not_installed("lme4")
 
   data("cbpp", package = "lme4")
@@ -10,7 +10,7 @@ testthat::test_that("gmr handles glmer models when lme4 is available", {
 
   capture.output(result <- gmr(fit))
   expect_gmr_columns(result)
-  expect_empty_model_fit(fit)
+  expect_empty_model_fit_metrics(fit)
 })
 
 testthat::test_that("gmr_response_type returns Count for poisson glmerMod models", {
@@ -23,5 +23,10 @@ testthat::test_that("gmr_response_type returns Count for poisson glmerMod models
     family = stats::poisson()
   )
 
+  capture.output(result <- gmr(fit))
+  expect_gmr_columns(result)
+  expect_empty_model_fit_metrics(fit)
+
   testthat::expect_identical(gmr:::gmr_response_type(fit), "Count")
+
 })

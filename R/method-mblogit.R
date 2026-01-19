@@ -89,8 +89,8 @@ gmr_pvalues.mblogit <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_model_fit.mblogit <- function(model) {
-  empty_model_fit()
+gmr_model_fit_metrics.mblogit <- function(model) {
+  empty_model_fit_metrics()
 }
 
 

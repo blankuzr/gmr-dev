@@ -82,6 +82,6 @@ gmr_pvalues.lmerMod <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_model_fit.lmerMod <- function(model) {
-  empty_model_fit()
+gmr_model_fit_metrics.lmerMod <- function(model) {
+  empty_model_fit_metrics()
 }

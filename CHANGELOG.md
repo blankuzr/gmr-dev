@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.20
+- Reorganized R/ folder and function cleanup.
+- Renamed functions
+
 ## 0.0.0.19
 - Reorganized testthat helpers and glm tests.
 - Added shared Brier/Yardstick helper for test comparisons.

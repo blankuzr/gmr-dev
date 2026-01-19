@@ -97,7 +97,7 @@ gmr_pvalues.glm <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_model_fit.glm <- function(model) {
+gmr_model_fit_metrics.glm <- function(model) {
   family_name <- stats::family(model)$family
   if (family_name %in% c("binomial", "quasibinomial")) {
     metrics <- "AUC|Brier score"
@@ -115,8 +115,8 @@ gmr_model_fit.glm <- function(model) {
   if (family_name %in% "poisson") {
     # Deviance and dispersion metrics
     # For now, empty metrics:
-    empty_model_fit()
+    empty_model_fit_metrics()
   }
 
-  empty_model_fit()
+  empty_model_fit_metrics()
 }
