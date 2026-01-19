@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.23
+- Adjusted dispersion ratio coloring to flag underdispersion.
+
 ## 0.0.0.22
 - Added Poisson glm model fit metrics for residual deviance ratio and overdispersion.
 - Added formatting helpers and tests for the new Poisson metrics.
