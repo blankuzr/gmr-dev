@@ -59,6 +59,31 @@ testthat::test_that("gmr defaults glmerMod confint method to Wald", {
     intercept$conf.high,
     tolerance = 1e-6
   )
+
+  expect_confint_meta(result, 0.95, "Wald (z)", "glmerMod")
+})
+
+testthat::test_that("gmr warns on unsupported glmerMod confint args", {
+  testthat::skip_if_not_installed("lme4")
+
+  data("cbpp", package = "lme4")
+  fit <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ 1 + (1 | herd),
+    data = cbpp,
+    family = stats::binomial()
+  )
+
+  testthat::expect_warning(
+    capture.output(result <- gmr(fit, trace = TRUE)),
+    "gmr\\(glmerMod\\): ignoring unsupported confint args: trace"
+  )
+
+  conf_table <- stats::confint(fit, method = "Wald", level = 0.95) |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
+
+  expect_confint_match(result, conf_table, tolerance = 1e-6)
+  expect_confint_meta(result, 0.95, "Wald (z)", "glmerMod")
 })
 
 testthat::test_that("gmr supports glmerMod confint methods", {

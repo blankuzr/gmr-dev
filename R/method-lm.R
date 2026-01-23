@@ -50,11 +50,55 @@ gmr_estimates.lm <- function(model, ...) {
 
   standard_errors <- sqrt(Matrix::diag(stats::vcov(model)))
 
-  conf_table <- gmr_confint_table(model, ...)
+  confint_args <- list(...)
+  if (length(confint_args) > 0L && any(names(confint_args) == "")) {
+    rlang::warn(
+      paste0("gmr(", class(model)[[1]], "): ignoring unnamed confint args.")
+    )
+    confint_args <- confint_args[names(confint_args) != ""]
+  }
+
+  allowed <- c("level", "parm")
+  unsupported <- setdiff(names(confint_args), allowed)
+  if (length(unsupported) > 0L) {
+    rlang::warn(
+      paste0(
+        "gmr(",
+        class(model)[[1]],
+        "): ignoring unsupported confint args: ",
+        paste(unsupported, collapse = ", ")
+      )
+    )
+    confint_args <- confint_args[setdiff(names(confint_args), unsupported)]
+  }
+
+  confint_call <- utils::modifyList(
+    list(object = model, level = 0.95),
+    confint_args
+  )
+  conf_level <- confint_call$level
+  conf_method <- "Wald (t)"
+
+  suppressWarnings(
+    {
+      conf_table <- do.call(stats::confint, confint_call)
+    }
+  )
+
+  conf_table <-
+    conf_table |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
 
   estimates <-
     estimates |>
     dplyr::left_join(conf_table, by = "x")
+
+  attr(estimates, "gmr_confint") <- list(
+    level = conf_level,
+    method = conf_method,
+    class = class(model)[[1]]
+  )
 
   estimates
 }

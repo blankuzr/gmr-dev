@@ -37,6 +37,27 @@ testthat::test_that("gmr defaults lmerMod confint method to Wald", {
     intercept$conf.high,
     tolerance = 1e-6
   )
+
+  expect_confint_meta(result, 0.95, "Wald (z)", "lmerMod")
+})
+
+testthat::test_that("gmr warns on unsupported lmerMod confint args", {
+  testthat::skip_if_not_installed("lme4")
+
+  data("sleepstudy", package = "lme4")
+  fit <- lme4::lmer(Reaction ~ 1 + (1 | Subject), data = sleepstudy)
+
+  testthat::expect_warning(
+    capture.output(result <- gmr(fit, trace = TRUE)),
+    "gmr\\(lmerMod\\): ignoring unsupported confint args: trace"
+  )
+
+  conf_table <- stats::confint(fit, method = "Wald", level = 0.95) |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
+
+  expect_confint_match(result, conf_table, tolerance = 1e-6)
+  expect_confint_meta(result, 0.95, "Wald (z)", "lmerMod")
 })
 
 testthat::test_that("gmr supports lmerMod confint methods", {

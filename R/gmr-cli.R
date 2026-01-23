@@ -6,6 +6,7 @@ gmr_cli_output <- function(
   y_type,
   y_event,
   model_fit_metrics,
+  confint_meta,
   model_report
 ) {
   cli::cli_div(
@@ -28,6 +29,12 @@ gmr_cli_output <- function(
   if (identical(y_type, "Classification")) {
     cli::cli_text("Y event: {.strong {y_event}}")
   }
+  ci_level <- paste0(
+    prettyunits::pretty_round(confint_meta$level * 100, digits = 1),
+    "%"
+  )
+  ci_method <- confint_meta$method
+  cli::cli_text("CI: {.strong {ci_level}} ({ci_method})")
   cli::cli_text("\n")
 
   pretty_table <-

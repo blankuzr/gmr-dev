@@ -31,14 +31,17 @@ gmr(model, ...)
 `lmerModLmerTest`, `mblogit`, or `lm`).}
 
 \item{...}{Optional arguments passed to class-specific methods (currently
-`gmr_estimates()`). Named arguments that match `stats::confint()` (for
-example, `level` or `method`) are forwarded to confidence interval
-computation (defaults to `level = 0.95` and `method = "Wald"`).}
+`gmr_estimates()`). Named arguments that match `stats::confint()` are
+forwarded to confidence interval computation. Unsupported confidence
+interval arguments are ignored with a warning that includes the model
+class. The confidence intervals are computed with `stats::confint()`
+for the underlying model class.}
 }
 \value{
 A tibble containing predictors, factor levels, estimates,
-  95% confidence interval bounds, and p-values, with class `"gmr"`
-  for custom printing.
+  confidence interval bounds, and p-values, with class `"gmr"` for
+  custom printing. The return includes a `gmr_confint` attribute with
+  the confidence level, method, and model class used.
 }
 \description{
 Build a coefficient table with confidence intervals, p-values, and
@@ -69,12 +72,48 @@ to return exponentiated estimates and confidence intervals.
 intervals (useful for odds ratios). Supported by `glm`, `glmerMod`, and
 `mblogit` methods.}
 \item{level, method, parm, ...}{Named arguments forwarded to
-`stats::confint()` or model-specific methods (defaults to `level = 0.95` and
-`method = "Wald"`; for example, `level = 0.9` or `method = "Wald"`).}
+`stats::confint()` or model-specific methods. Defaults to `level = 0.95` and
+(where supported) `method = "Wald"`. Unsupported arguments are ignored with
+a class-specific warning.}
 }
 }
 
+\section{Confidence intervals}{
+
+The confidence intervals are computed by `stats::confint()` for the model
+class. Defaults and supported arguments differ by class. The CI metadata
+is stored in `attr(x, "gmr_confint")` with fields `level`, `method`, and
+`class`, and is surfaced in the CLI output.
+}
+
 \examples{
-fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
-gmr(fit)
+# Linear model
+fit_lm <- stats::lm(mpg ~ hp + wt, data = mtcars)
+gmr(fit_lm)
+
+# Binomial glm with a custom confidence level
+fit_glm <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
+gmr(fit_glm, level = 0.9)
+
+# Exponentiate for odds ratios
+gmr(fit_glm, exponentiate = TRUE)
+
+# Mixed effects (requires lme4)
+\dontrun{
+  data("cbpp", package = "lme4")
+  fit_glmer <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    data = cbpp,
+    family = stats::binomial()
+  )
+  gmr(fit_glmer, method = "Wald")
+}
+
+# Multinomial logit (requires mclogit)
+\dontrun{
+  iris_bin <- subset(iris, Species != "setosa")
+  iris_bin$Species <- factor(iris_bin$Species)
+  fit_mb <- mclogit::mblogit(Species ~ Sepal.Length + Sepal.Width, data = iris_bin)
+  gmr(fit_mb)
+}
 }
