@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.27
+- Added cyan highlighting to CI method in CLI output.
+
 ## 0.0.0.26
 - Filtered unsupported `confint()` arguments per model class with warnings.
 
