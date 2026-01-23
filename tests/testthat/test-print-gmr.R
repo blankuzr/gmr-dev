@@ -12,16 +12,18 @@ capture_cli_output <- function(expr) {
   out
 }
 
-testthat::test_that("print.gmr outputs CI metadata for lm", {
+cli::test_that_cli("print.gmr outputs CI metadata for lm", configs = "ansi", {
   fit <- stats::lm(mpg ~ hp + wt, data = mtcars)
 
-  out <- capture_cli_output(print(gmr(fit)))
-  out <- cli::ansi_strip(paste(out, collapse = "\n"))
+  out_raw <- capture_cli_output(print(gmr(fit)))
+  out <- cli::ansi_strip(paste(out_raw, collapse = "\n"))
+  ci_line <- out_raw[grep("CI:", cli::ansi_strip(out_raw))][[1]]
 
   testthat::expect_match(out, "CI: 95\\.0% \\(Wald \\(t\\)\\)")
+  testthat::expect_match(ci_line, "\u001b\\[[0-9;]*m")
 })
 
-testthat::test_that("print.gmr outputs CI metadata for glm", {
+cli::test_that_cli("print.gmr outputs CI metadata for glm", configs = "ansi", {
   set.seed(246)
   df <- tibble::tibble(
     x1 = stats::rnorm(200),
@@ -32,8 +34,10 @@ testthat::test_that("print.gmr outputs CI metadata for glm", {
 
   fit <- stats::glm(y ~ x1 + x2, data = df, family = stats::binomial())
 
-  out <- capture_cli_output(print(gmr(fit)))
-  out <- cli::ansi_strip(paste(out, collapse = "\n"))
+  out_raw <- capture_cli_output(print(gmr(fit)))
+  out <- cli::ansi_strip(paste(out_raw, collapse = "\n"))
+  ci_line <- out_raw[grep("CI:", cli::ansi_strip(out_raw))][[1]]
 
   testthat::expect_match(out, "CI: 95\\.0% \\(profile\\)")
+  testthat::expect_match(ci_line, "\u001b\\[[0-9;]*m")
 })

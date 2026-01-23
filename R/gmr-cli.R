@@ -34,7 +34,7 @@ gmr_cli_output <- function(
     "%"
   )
   ci_method <- confint_meta$method
-  cli::cli_text("CI: {.strong {ci_level}} ({ci_method})")
+  cli::cli_text("CI: {.strong {ci_level}} {.strong ({ci_method})}")
   cli::cli_text("\n")
 
   pretty_table <-
