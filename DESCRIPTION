@@ -1,7 +1,7 @@
 Package: gmr
 Type: Package
 Title: Tidy Model Information with CLI Output
-Version: 0.0.0.23
+Version: 0.0.0.24
 Authors@R: person("blankuzr", role = c("aut", "cre"), email = "blankuzr@gmail.com")
 Author: blankuzr
 Maintainer: blankuzr <blankuzr@gmail.com>
