@@ -6,15 +6,20 @@
 #' @param model A supported model object (`glm`, `glmerMod`, `lmerMod`,
 #'   `lmerModLmerTest`, `mblogit`, or `lm`).
 #' @param ... Optional arguments passed to class-specific methods (currently
-#'   `gmr_estimates()`).
+#'   `gmr_estimates()`). Named arguments that match `stats::confint()` (for
+#'   example, `level` or `method`) are forwarded to confidence interval
+#'   computation (defaults to `level = 0.95` and `method = "Wald"`).
 #' @return A tibble containing predictors, factor levels, estimates,
 #'   95% confidence interval bounds, and p-values, with class `"gmr"`
 #'   for custom printing.
 #' @section Additional arguments:
 #' \describe{
 #' \item{exponentiate}{Logical. If `TRUE`, exponentiates estimates and confidence
-#' intervals (useful for odds ratios). Supported by `glm`, `glmerMod`,
-#' `mblogit`, and `mblogit` methods.}
+#' intervals (useful for odds ratios). Supported by `glm`, `glmerMod`, and
+#' `mblogit` methods.}
+#' \item{level, method, parm, ...}{Named arguments forwarded to
+#' `stats::confint()` or model-specific methods (defaults to `level = 0.95` and
+#' `method = "Wald"`; for example, `level = 0.9` or `method = "Wald"`).}
 #' }
 #' @examples
 #' fit <- stats::glm(vs ~ hp + wt, data = mtcars, family = stats::binomial())
@@ -45,13 +50,13 @@ if (getRversion() >= "2.15.1") {
 #' @keywords internal
 #' @noRd
 gmr_core <- function(model, ...) {
+  model_estimates <- gmr_estimates(model, ...)
   model_formula <- gmr_formula(model)
   formula_text <- rlang::expr_text(model_formula, width = 500L)
 
   y_type <- gmr_response_type(model)
   y_event <- gmr_response_event(model)
 
-  model_estimates <- gmr_estimates(model, ...)
   model_p <- gmr_pvalues(model)
   term_levels <- gmr_factor_levels(model)
 

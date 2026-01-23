@@ -77,3 +77,57 @@ testthat::test_that("gmr captures factor levels for glm", {
   expect_glm_classification_fit_metrics(fit)
   testthat::expect_true(any(!is.na(result$term.level)))
 })
+
+testthat::test_that("gmr forwards confint level for glm", {
+  set.seed(321)
+  df <- tibble::tibble(
+    x1 = stats::rnorm(200),
+    x2 = stats::rnorm(200)
+  )
+  linpred <- -0.1 + 0.4 * df$x1 + 0.3 * df$x2
+  df$y <- stats::rbinom(200, 1, stats::plogis(linpred))
+
+  fit <- stats::glm(y ~ x1 + x2, data = df, family = stats::binomial())
+  capture.output(result <- gmr(fit, level = 0.8, method = "Wald"))
+
+  conf_table <- stats::confint(fit, level = 0.8, method = "Wald") |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
+
+  intercept <- conf_table[conf_table$x == "(Intercept)", , drop = FALSE]
+  result_row <- result[result$term == "(Intercept)", , drop = FALSE]
+
+  testthat::expect_equal(
+    result_row$conf.low,
+    intercept$conf.low,
+    tolerance = 1e-8
+  )
+  testthat::expect_equal(
+    result_row$conf.high,
+    intercept$conf.high,
+    tolerance = 1e-8
+  )
+})
+
+testthat::test_that("gmr supports glm confint methods", {
+  set.seed(123)
+  df <- tibble::tibble(
+    x1 = stats::rnorm(200),
+    x2 = stats::rnorm(200)
+  )
+  linpred <- 0.2 + 0.6 * df$x1 - 0.4 * df$x2
+  df$y <- stats::rbinom(200, 1, stats::plogis(linpred))
+
+  fit <- stats::glm(y ~ x1 + x2, data = df, family = stats::binomial())
+  methods <- c("Wald", "profile", "boot")
+
+  for (method in methods) {
+    capture.output(result <- gmr(fit, method = method, trace = FALSE))
+
+    conf_table <- stats::confint(fit, method = method, level = 0.95, trace = FALSE) |>
+      tibble::as_tibble(rownames = "x") |>
+      stats::setNames(c("x", "conf.low", "conf.high"))
+
+    expect_confint_match(result, conf_table, tolerance = 1e-6)
+  }
+})

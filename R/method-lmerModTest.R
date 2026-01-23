@@ -42,7 +42,7 @@ gmr_factor_levels.lmerModLmerTest <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_estimates.lmerModLmerTest <- function(model) {
+gmr_estimates.lmerModLmerTest <- function(model, ...) {
   estimates <-
     lme4::fixef(model) |>
     tibble::as_tibble(rownames = "x") |>
@@ -50,14 +50,7 @@ gmr_estimates.lmerModLmerTest <- function(model) {
 
   standard_errors <- sqrt(Matrix::diag(stats::vcov(model)))
 
-  suppressWarnings(
-    {
-      conf_table <-
-        stats::confint(model, level = 0.95) |>
-        tibble::as_tibble(rownames = "x") |>
-        stats::setNames(c("x", "conf.low", "conf.high"))
-    }
-  )
+  conf_table <- gmr_confint_table(model, ...)
 
   estimates <-
     estimates |>
