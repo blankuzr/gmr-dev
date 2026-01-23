@@ -33,5 +33,13 @@ expect_confint_match <- function(result, conf_table, term = "(Intercept)", toler
   )
 }
 
+expect_confint_meta <- function(result, level, method, class_name) {
+  meta <- attr(result, "gmr_confint")
+  testthat::expect_true(is.list(meta))
+  testthat::expect_identical(meta$level, level)
+  testthat::expect_identical(meta$method, method)
+  testthat::expect_identical(meta$class, class_name)
+}
+
 
 

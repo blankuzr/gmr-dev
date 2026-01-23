@@ -88,9 +88,9 @@ testthat::test_that("gmr forwards confint level for glm", {
   df$y <- stats::rbinom(200, 1, stats::plogis(linpred))
 
   fit <- stats::glm(y ~ x1 + x2, data = df, family = stats::binomial())
-  capture.output(result <- gmr(fit, level = 0.8, method = "Wald"))
+  capture.output(result <- gmr(fit, level = 0.8))
 
-  conf_table <- stats::confint(fit, level = 0.8, method = "Wald") |>
+  conf_table <- stats::confint(fit, level = 0.8) |>
     tibble::as_tibble(rownames = "x") |>
     stats::setNames(c("x", "conf.low", "conf.high"))
 
@@ -107,9 +107,11 @@ testthat::test_that("gmr forwards confint level for glm", {
     intercept$conf.high,
     tolerance = 1e-8
   )
+
+  expect_confint_meta(result, 0.8, "profile", "glm")
 })
 
-testthat::test_that("gmr supports glm confint methods", {
+testthat::test_that("gmr warns and ignores unsupported glm confint args", {
   set.seed(123)
   df <- tibble::tibble(
     x1 = stats::rnorm(200),
@@ -119,15 +121,16 @@ testthat::test_that("gmr supports glm confint methods", {
   df$y <- stats::rbinom(200, 1, stats::plogis(linpred))
 
   fit <- stats::glm(y ~ x1 + x2, data = df, family = stats::binomial())
-  methods <- c("Wald", "profile", "boot")
 
-  for (method in methods) {
-    capture.output(result <- gmr(fit, method = method, trace = FALSE))
+  testthat::expect_warning(
+    capture.output(result <- gmr(fit, method = "Wald", trace = FALSE)),
+    "gmr\\(glm\\): ignoring unsupported confint args: method"
+  )
 
-    conf_table <- stats::confint(fit, method = method, level = 0.95, trace = FALSE) |>
-      tibble::as_tibble(rownames = "x") |>
-      stats::setNames(c("x", "conf.low", "conf.high"))
+  conf_table <- stats::confint(fit, level = 0.95, trace = FALSE) |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
 
-    expect_confint_match(result, conf_table, tolerance = 1e-6)
-  }
+  expect_confint_match(result, conf_table, tolerance = 1e-6)
+  expect_confint_meta(result, 0.95, "profile", "glm")
 })

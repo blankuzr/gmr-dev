@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.26
+- Filtered unsupported `confint()` arguments per model class with warnings.
+
 ## 0.0.0.25
 - Added support for passing confidence interval arguments through `gmr()` via `...`.
 

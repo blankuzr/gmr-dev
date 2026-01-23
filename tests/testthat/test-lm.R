@@ -41,19 +41,22 @@ testthat::test_that("gmr forwards confint args to confint", {
     intercept$conf.high,
     tolerance = 1e-8
   )
+
+  expect_confint_meta(result, 0.8, "Wald (t)", "lm")
 })
 
-testthat::test_that("gmr supports lm confint methods", {
+testthat::test_that("gmr warns and ignores unsupported lm confint args", {
   fit <- stats::lm(mpg ~ hp + wt, data = mtcars)
-  methods <- c("Wald", "profile", "boot")
 
-  for (method in methods) {
-    capture.output(result <- gmr(fit, method = method))
+  testthat::expect_warning(
+    capture.output(result <- gmr(fit, method = "Wald", level = 0.8)),
+    "gmr\\(lm\\): ignoring unsupported confint args: method"
+  )
 
-    conf_table <- stats::confint(fit, method = method, level = 0.95) |>
-      tibble::as_tibble(rownames = "x") |>
-      stats::setNames(c("x", "conf.low", "conf.high"))
+  conf_table <- stats::confint(fit, level = 0.8) |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
 
-    expect_confint_match(result, conf_table, tolerance = 1e-6)
-  }
+  expect_confint_match(result, conf_table, tolerance = 1e-6)
+  expect_confint_meta(result, 0.8, "Wald (t)", "lm")
 })
