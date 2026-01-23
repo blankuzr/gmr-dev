@@ -31,7 +31,9 @@ gmr(model, ...)
 `lmerModLmerTest`, `mblogit`, or `lm`).}
 
 \item{...}{Optional arguments passed to class-specific methods (currently
-`gmr_estimates()`).}
+`gmr_estimates()`). Named arguments that match `stats::confint()` (for
+example, `level` or `method`) are forwarded to confidence interval
+computation (defaults to `level = 0.95` and `method = "Wald"`).}
 }
 \value{
 A tibble containing predictors, factor levels, estimates,
@@ -64,8 +66,11 @@ to return exponentiated estimates and confidence intervals.
 
 \describe{
 \item{exponentiate}{Logical. If `TRUE`, exponentiates estimates and confidence
-intervals (useful for odds ratios). Supported by `glm`, `glmerMod`,
-`mblogit`, and `mblogit` methods.}
+intervals (useful for odds ratios). Supported by `glm`, `glmerMod`, and
+`mblogit` methods.}
+\item{level, method, parm, ...}{Named arguments forwarded to
+`stats::confint()` or model-specific methods (defaults to `level = 0.95` and
+`method = "Wald"`; for example, `level = 0.9` or `method = "Wald"`).}
 }
 }
 

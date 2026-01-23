@@ -47,3 +47,28 @@ pvalue_column <- function(coef_table) {
 
   stats::setNames(p, rownames(coef_table))
 }
+
+
+#' @keywords internal
+#' @noRd
+gmr_confint_table <- function(model, ...) {
+  confint_args <- list(...)
+  if (length(confint_args) > 0L && any(names(confint_args) == "")) {
+    rlang::abort("All confint arguments must be named (e.g., level = 0.9).")
+  }
+
+  confint_call <- utils::modifyList(
+    list(object = model, level = 0.95, method = "Wald"),
+    confint_args
+  )
+
+  suppressWarnings(
+    {
+      conf_table <- do.call(stats::confint, confint_call)
+    }
+  )
+
+  conf_table |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
+}

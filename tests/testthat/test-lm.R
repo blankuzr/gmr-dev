@@ -19,3 +19,41 @@ testthat::test_that("gmr handles lm models", {
   expect_gmr_columns(result)
   expect_lm_model_fit_metrics(fit)
 })
+
+testthat::test_that("gmr forwards confint args to confint", {
+  fit <- stats::lm(mpg ~ hp + wt, data = mtcars)
+  capture.output(result <- gmr(fit, level = 0.8))
+
+  conf_table <- stats::confint(fit, level = 0.8) |>
+    tibble::as_tibble(rownames = "x") |>
+    stats::setNames(c("x", "conf.low", "conf.high"))
+
+  intercept <- conf_table[conf_table$x == "(Intercept)", , drop = FALSE]
+  result_row <- result[result$term == "(Intercept)", , drop = FALSE]
+
+  testthat::expect_equal(
+    result_row$conf.low,
+    intercept$conf.low,
+    tolerance = 1e-8
+  )
+  testthat::expect_equal(
+    result_row$conf.high,
+    intercept$conf.high,
+    tolerance = 1e-8
+  )
+})
+
+testthat::test_that("gmr supports lm confint methods", {
+  fit <- stats::lm(mpg ~ hp + wt, data = mtcars)
+  methods <- c("Wald", "profile", "boot")
+
+  for (method in methods) {
+    capture.output(result <- gmr(fit, method = method))
+
+    conf_table <- stats::confint(fit, method = method, level = 0.95) |>
+      tibble::as_tibble(rownames = "x") |>
+      stats::setNames(c("x", "conf.low", "conf.high"))
+
+    expect_confint_match(result, conf_table, tolerance = 1e-6)
+  }
+})

@@ -53,7 +53,7 @@ gmr_factor_levels.glm <- function(model) {
 
 #' @keywords internal
 #' @noRd
-gmr_estimates.glm <- function(model, exponentiate = FALSE) {
+gmr_estimates.glm <- function(model, exponentiate = FALSE, ...) {
   estimates <-
     stats::coef(model) |>
     tibble::as_tibble(rownames = "x") |>
@@ -61,14 +61,7 @@ gmr_estimates.glm <- function(model, exponentiate = FALSE) {
 
   standard_errors <- sqrt(Matrix::diag(stats::vcov(model)))
 
-  suppressWarnings(
-    {
-      conf_table <-
-        stats::confint(model, level = 0.95) |>
-        tibble::as_tibble(rownames = "x") |>
-        stats::setNames(c("x", "conf.low", "conf.high"))
-    }
-  )
+  conf_table <- gmr_confint_table(model, ...)
 
   estimates <-
     estimates |>

@@ -17,5 +17,21 @@ expect_empty_model_fit_metrics <- function(model) {
   testthat::expect_identical(gmr:::gmr_model_fit_metrics(model), c("", ""))
 }
 
+expect_confint_match <- function(result, conf_table, term = "(Intercept)", tolerance = 1e-6) {
+  conf_row <- conf_table[conf_table$x == term, , drop = FALSE]
+  result_row <- result[result$term == term, , drop = FALSE]
+
+  testthat::expect_equal(
+    result_row$conf.low,
+    conf_row$conf.low,
+    tolerance = tolerance
+  )
+  testthat::expect_equal(
+    result_row$conf.high,
+    conf_row$conf.high,
+    tolerance = tolerance
+  )
+}
+
 
 
