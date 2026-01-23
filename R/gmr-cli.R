@@ -1,4 +1,4 @@
-# Shared helpers - GMR CLI Output ----------------------------------------------------------------
+# GMR CLI Output ----------------------------------------------------------------
 #' @keywords internal
 #' @noRd
 gmr_cli_output <- function(

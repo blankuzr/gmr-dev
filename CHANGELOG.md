@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.0.0.24
+- Reorganized shared helpers into focused modules (metrics, formatting, CLI).
+- Consolidated core gmr helper logic into the main gmr file.
+
 ## 0.0.0.23
 - Adjusted dispersion ratio coloring to flag underdispersion.
 
