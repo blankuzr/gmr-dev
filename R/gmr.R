@@ -14,7 +14,7 @@
 #' @return A tibble containing predictors, factor levels, estimates,
 #'   confidence interval bounds, and p-values, with class `"gmr"` for
 #'   custom printing. The return includes a `gmr_confint` attribute with
-#'   the confidence level, method, and model class used.
+#'   the confidence level and method of calcuating the CI. 
 #' @section Additional arguments:
 #' \describe{
 #' \item{exponentiate}{Logical. If `TRUE`, exponentiates estimates and confidence
@@ -27,9 +27,8 @@
 #' }
 #' @section Confidence intervals:
 #' The confidence intervals are computed by `stats::confint()` for the model
-#' class. Defaults and supported arguments differ by class. The CI metadata
-#' is stored in `attr(x, "gmr_confint")` with fields `level`, `method`, and
-#' `class`, and is surfaced in the CLI output.
+#' class. Defaults and supported arguments differ by class and are noted in the
+#' `print.gmr` output. 
 #' @examples
 #' # Linear model
 #' fit_lm <- stats::lm(mpg ~ hp + wt, data = mtcars)
