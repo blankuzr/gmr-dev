@@ -9,21 +9,8 @@
 
 ## Installation
 
-This package is hosted in a private GitHub repo, so installation requires
-a GitHub Personal Access Token (PAT) with access to the repo.
-
 ``` r
-# One-time: store your PAT in ~/.Renviron
-# GITHUB_PAT=your_token_here
-
-# Then install from GitHub
-pak::pak("blankuzr/gmr-dev")
-```
-
-Alternatively, set the token for the current session:
-
-``` r
-Sys.setenv(GITHUB_PAT = "your_token_here")
+# Install from GitHub
 pak::pak("blankuzr/gmr-dev")
 ```
 ## Confidence Intervals
